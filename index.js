@@ -1,6 +1,6 @@
 const express = require("express");
 const cors = require("cors");
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 require("dotenv").config();
 const app = express();
 const port = process.env.PORT || 3000;
@@ -24,10 +24,61 @@ async function run() {
         await client.connect();
 
         const spotsCollection = client.db("trip_tastic").collection("spots");
+        const usersCollection = client.db("trip_tastic").collection("users");
 
-        app.post("/add-new-spot", async(req, res) => {
+        app.post("/add-new-spot", async (req, res) => {
             const data = req.body;
             const result = await spotsCollection.insertOne(data);
+            res.send(result);
+        });
+        app.get("/spots", async (req, res) => {
+            const cursor = spotsCollection.find();
+            const result = await cursor.toArray();
+            res.send(result);
+        });
+        app.get("/spots/:id", async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) };
+            const result = await spotsCollection.findOne(query);
+            res.send(result);
+        });
+
+        app.get("/findUser/:uid", async (req, res) => {
+            const uid = req.params.uid; 
+            const query = { uid: uid };
+            const result = await usersCollection.findOne(query);
+            if (result) res.send(true);
+            else res.send(false);
+        });
+
+        app.put("/updateUser/:id", async (req, res) => {
+            const id = req.params.id;
+            const user = req.body;
+            console.log(id);
+            const query = { uid: id };
+            const options = { upsert: true };
+            const updateData = {
+                $set: {
+                    lastSignInTime: user.lastSignInTime,
+                },
+            };
+
+            const result = await usersCollection.updateOne(
+                query,
+                updateData,
+                options,
+            );
+            res.send(result);
+        });
+
+        app.post("/users", async (req, res) => {
+            const data = req.body;
+            const result = await usersCollection.insertOne(data);
+            res.send(result);
+        });
+        app.get("/users", async (req, res) => {
+            const cursor = usersCollection.find();
+            const result = await cursor.toArray();
             res.send(result);
         });
 
