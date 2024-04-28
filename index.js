@@ -26,8 +26,10 @@ async function run() {
         const spotsCollection = client.db("trip_tastic").collection("spots");
         const usersCollection = client.db("trip_tastic").collection("users");
 
+        // spots apis
         app.post("/add-new-spot", async (req, res) => {
             const data = req.body;
+            data.cost = parseInt(data.cost);
             const result = await spotsCollection.insertOne(data);
             res.send(result);
         });
@@ -42,7 +44,15 @@ async function run() {
             const result = await spotsCollection.findOne(query);
             res.send(result);
         });
+        app.post('/find-spots/:email', async(req, res) => {
+            const email = req.params.email;
+            const query = { name: email };
+            const cursor = spotsCollection.find(query);
+            const result = await cursor.toArray();
+            res.send(result);
+        })
 
+        // user apis
         app.get("/findUser/:uid", async (req, res) => {
             const uid = req.params.uid; 
             const query = { uid: uid };
@@ -54,7 +64,7 @@ async function run() {
         app.put("/updateUser/:id", async (req, res) => {
             const id = req.params.id;
             const user = req.body;
-            console.log(id);
+            // console.log(id);
             const query = { uid: id };
             const options = { upsert: true };
             const updateData = {
@@ -74,6 +84,7 @@ async function run() {
         app.post("/users", async (req, res) => {
             const data = req.body;
             const result = await usersCollection.insertOne(data);
+            // console.log(data);
             res.send(result);
         });
         app.get("/users", async (req, res) => {
@@ -81,6 +92,15 @@ async function run() {
             const result = await cursor.toArray();
             res.send(result);
         });
+
+        // sorting function
+        app.get('/sort-by/:value', async(req, res) => {
+            const value = parseInt(req.params.value);
+            const result = spotsCollection.find({}).sort({cost: value});
+            const spots = await result.toArray();
+            // console.log(spots);
+            res.send(spots);
+        })
 
         await client.db("admin").command({ ping: 1 });
         console.log(
