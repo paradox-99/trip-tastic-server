@@ -44,17 +44,17 @@ async function run() {
             const result = await spotsCollection.findOne(query);
             res.send(result);
         });
-        app.post('/find-spots/:email', async(req, res) => {
+        app.get("/find-spots/:email", async (req, res) => {
             const email = req.params.email;
             const query = { name: email };
             const cursor = spotsCollection.find(query);
             const result = await cursor.toArray();
             res.send(result);
-        })
+        });
 
         // user apis
         app.get("/findUser/:uid", async (req, res) => {
-            const uid = req.params.uid; 
+            const uid = req.params.uid;
             const query = { uid: uid };
             const result = await usersCollection.findOne(query);
             if (result) res.send(true);
@@ -80,6 +80,35 @@ async function run() {
             );
             res.send(result);
         });
+        app.put("/updateSpot/:id", async (req, res) => {
+            const id = req.params.id;
+            const spot = req.body;
+            // console.log(id);
+            const query = { _id: new ObjectId(id) };
+            const options = { upsert: true };
+            const updateData = {
+                $set: {
+                    name: spot.name,
+                    email: spot.email,
+                    country: spot.country,
+                    spot_name: spot.spot_name,
+                    spot_location: spot.spot_location,
+                    cost: spot.cost,
+                    photo_url: spot.photo_url,
+                    seasonality: spot.seasonality,
+                    travel_time: spot.travel_time,
+                    annual_visitors: spot.annual_visitors,
+                    description: spot.description,
+                },
+            };
+
+            const result = await spotsCollection.updateOne(
+                query,
+                updateData,
+                options,
+            );
+            res.send(result);
+        });
 
         app.post("/users", async (req, res) => {
             const data = req.body;
@@ -94,13 +123,21 @@ async function run() {
         });
 
         // sorting function
-        app.get('/sort-by/:value', async(req, res) => {
+        app.get("/sort-by/:value", async (req, res) => {
             const value = parseInt(req.params.value);
-            const result = spotsCollection.find({}).sort({cost: value});
+            const result = spotsCollection.find({}).sort({ cost: value });
             const spots = await result.toArray();
             // console.log(spots);
             res.send(spots);
-        })
+        });
+
+        //delete spot
+        app.delete("/spot-delete/:id", async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) };
+            const result = await spotsCollection.deleteOne(query);
+            res.send(result);
+        });
 
         await client.db("admin").command({ ping: 1 });
         console.log(
