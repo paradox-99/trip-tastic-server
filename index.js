@@ -39,15 +39,20 @@ async function run() {
             const result = await cursor.toArray();
             res.send(result);
         });
+        app.get("/spots-home", async (req, res) => {
+            const cursor = await spotsCollection.find().limit(9);
+            const result = await cursor.toArray();
+            res.send(result);
+        });
         app.get("/spots/:id", async (req, res) => {
             const id = req.params.id;
             const query = { _id: new ObjectId(id) };
             const result = await spotsCollection.findOne(query);
             res.send(result);
         });
-        app.get("/find-spots/:email", async (req, res) => {
-            const email = req.params.email;
-            const query = { name: email };
+        app.get("/find-spots/:id", async (req, res) => {
+            const id = req.params.id;
+            const query = { user_id: id };
             const cursor = await spotsCollection.find(query);
             const result = await cursor.toArray();
             res.send(result);
