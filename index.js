@@ -149,8 +149,9 @@ async function run() {
         })
         app.get('/countries/:name', async(req, res) => {
             const name = req.params.name;
-            const query = { name: name };
-            const result = await countriesCollection.findOne(query);
+            const query = { country: name };
+            const cursor = await spotsCollection.find(query);
+            const result = await cursor.toArray();
             res.send(result);
         })
 
