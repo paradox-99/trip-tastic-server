@@ -25,6 +25,7 @@ async function run() {
 
         const spotsCollection = client.db("trip_tastic").collection("spots");
         const usersCollection = client.db("trip_tastic").collection("users");
+        const countriesCollection = client.db("trip_tastic").collection("countries");
 
         // spots apis
         app.post("/add-new-spot", async (req, res) => {
@@ -34,7 +35,7 @@ async function run() {
             res.send(result);
         });
         app.get("/spots", async (req, res) => {
-            const cursor = spotsCollection.find();
+            const cursor = await spotsCollection.find();
             const result = await cursor.toArray();
             res.send(result);
         });
@@ -47,7 +48,7 @@ async function run() {
         app.get("/find-spots/:email", async (req, res) => {
             const email = req.params.email;
             const query = { name: email };
-            const cursor = spotsCollection.find(query);
+            const cursor = await spotsCollection.find(query);
             const result = await cursor.toArray();
             res.send(result);
         });
@@ -80,10 +81,11 @@ async function run() {
             );
             res.send(result);
         });
-        app.put("//:id", async (req, res) => {
+        app.put("/updateSpot/:id", async (req, res) => {
             const id = req.params.id;
             const spot = req.body;
-            // console.log(id);
+            spot.cost = parseInt(spot.cost);
+            console.log(id);
             const query = { _id: new ObjectId(id) };
             const options = { upsert: true };
             const updateData = {
@@ -117,7 +119,7 @@ async function run() {
             res.send(result);
         });
         app.get("/users", async (req, res) => {
-            const cursor = usersCollection.find();
+            const cursor = await usersCollection.find();
             const result = await cursor.toArray();
             res.send(result);
         });
@@ -125,7 +127,7 @@ async function run() {
         // sorting function
         app.get("/sort-by/:value", async (req, res) => {
             const value = parseInt(req.params.value);
-            const result = spotsCollection.find({}).sort({ cost: value });
+            const result = await spotsCollection.find({}).sort({ cost: value });
             const spots = await result.toArray();
             // console.log(spots);
             res.send(spots);
@@ -138,6 +140,19 @@ async function run() {
             const result = await spotsCollection.deleteOne(query);
             res.send(result);
         });
+
+        // countries api
+        app.get('/countries', async(req, res) => {
+            const cursor = await countriesCollection.find();
+            const result = await cursor.toArray();
+            res.send(result);
+        })
+        app.get('/countries/:name', async(req, res) => {
+            const name = req.params.name;
+            const query = { name: name };
+            const result = await countriesCollection.findOne(query);
+            res.send(result);
+        })
 
         // await client.db("admin").command({ ping: 1 });
         // console.log(
