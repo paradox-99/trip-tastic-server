@@ -80,7 +80,7 @@ async function run() {
             );
             res.send(result);
         });
-        app.put("/updateSpot/:id", async (req, res) => {
+        app.put("//:id", async (req, res) => {
             const id = req.params.id;
             const spot = req.body;
             // console.log(id);
